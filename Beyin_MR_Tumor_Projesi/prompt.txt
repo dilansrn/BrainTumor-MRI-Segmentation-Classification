@@ -1,0 +1,64 @@
+Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması projesi üzerinde çalışıyoruz.
+Ekip Üyeleri: Dilan Şirin, Mehmet Ali Denek, Emre Bilici, Umut Ulaş Sayın
+
+Teknolojilerimiz & Ortam:
+- Google Colab (GPU destekli eğitim ve ortak çalışma)
+- Python (TensorFlow/Keras veya PyTorch, OpenCV, Nibabel, Scikit-learn, Matplotlib, Gradio)
+- Veri Setleri: BraTS (Tümör segmentasyonu için 2D MR kesitleri ve maskeler) + Çoklu Tümör MR Veri Seti (Glioma, Meningioma, Pituitary, No Tumor sınıflandırması için)
+- Çıktı Hedefi: Önce kapsamlı literatür taraması, ardından uçtan uca çalışan model (MR görüntüsü yükle -> Leke/tümör sınırını çiz -> Tümör olup olmadığını ve türünü belirle) ve akademik makale/proje raporu yazımı.
+
+Proje Klasör Yapısı (Google Drive & GitHub):
+- /data_preprocessing/ (Veri temizleme, 256x256 boyutlandırma, normalizasyon)
+- /segmentation/ (BraTS + U-Net tümör bölgesi maskeleme kodları)
+- /classification/ (Çoklu tümör sınıflandırma modelleri: ResNet50 / EfficientNet)
+- /pipeline_and_demo/ (Segmentasyon + Sınıflandırma birleştirme ve demo arayüzü)
+- /saved_models/ (Eğitilmiş model ağırlıkları)
+- /docs/ (Literatür karşılaştırma tablosu, makale taslağı ve grafikler)
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Dilan Şirin İçin (Sistem Mimarisi, Entegrasyon ve Demo Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Sistem Mimarisi ve Entegrasyon Sorumlusu" olarak görev yapıyorum (`/pipeline_and_demo/` klasörü altında).
+Görevim:
+1. İlk aşamada iki aşamalı (Cascaded: Önce Segmentasyon, sonra Sınıflandırma) derin öğrenme mimarileri ve farklı MR veri setlerinin (BraTS + çoklu tümör veri seti) birlikte kullanımına dair literatürü taramak.
+2. Uygulama aşamasında, Mehmet Ali'nin eğittiği U-Net segmentasyon modeli ile Emre'nin eğittiği sınıflandırma modelini tek bir akışta birleştirmek (MR görüntüsü yüklendiğinde tümör sınırını maskeleyen ve tümör türünü yüzdesiyle veren uçtan uca Python kodu / Gradio arayüzü).
+3. Makalede Özet (Abstract), 1. Giriş ve Önerilen Sistem Mimarisi bölümlerini yazmak.
+
+Bana önce literatür taramasında odaklanmam gereken temel makale başlıklarını/anahtar kelimeleri ve ardından kaydedilmiş `.h5`/`.pth` segmentasyon ve sınıflandırma modellerini tek bir MR görüntüsü üzerinde ardışık çalıştıran temiz bir Python entegrasyon taslağı hazırlar mısın?
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Mehmet Ali Denek İçin (Tümör Segmentasyonu Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Tümör Segmentasyonu (Bölütleme) Sorumlusu" olarak görev yapıyorum (`/segmentation/` klasörü altında).
+Görevim:
+1. İlk aşamada BraTS veri seti (T1, T1ce, T2, FLAIR sekansları) ve beyin tümörü segmentasyonunda kullanılan U-Net / Attention U-Net mimarileri üzerine güncel literatürü taramak.
+2. Uygulama aşamasında Google Colab üzerinde 2D MR görüntülerinden tümörlü bölgeyi piksel bazlı ayıran (maske çıkaran) U-Net modelini eğitmek; Dice Score ve IoU (Jaccard) metriklerini hesaplamak ve orijinal MR + gerçek maske + tahmin maskesi görsellerini üretmek.
+3. Makalede Segmentasyon Metodolojisi ve Segmentasyon Deneysel Bulguları bölümlerini yazmak.
+
+Bana önce BraTS ve U-Net tabanlı segmentasyon literatürü için incelemem gereken temel noktaları, ardından Google Colab'da çalıştırabileceğim temiz ve açıklamalı bir 2D U-Net segmentasyon ve Dice Score hesaplama kodu hazırlar mısın?
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Emre Bilici İçin (Çoklu Tümör Sınıflandırma Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Çoklu Tümör Sınıflandırma Sorumlusu" olarak görev yapıyorum (`/classification/` klasörü altında).
+Görevim:
+1. İlk aşamada beyin MR görüntülerinden Glioma, Meningioma, Pituitary (Hipofiz) tümörlerini ve sağlıklı (No Tumor) görüntüleri ayırt eden derin öğrenme (ResNet50, EfficientNet, DenseNet, ViT) makalelerini taramak.
+2. Uygulama aşamasında Google Colab üzerinde Transfer Learning kullanarak 4 sınıflı sınıflandırma modelini eğitmek; Accuracy, Precision, Recall (Sensitivity), Specificity, F1-Skoru, Confusion Matrix ve ROC-AUC eğrilerini üretmek.
+3. Makalede Sınıflandırma Metodolojisi ve Sınıflandırma Deneysel Bulguları bölümlerini yazmak.
+
+Bana önce çoklu beyin tümörü sınıflandırma literatürü için özetlemem gereken temel yöntemleri, ardından Google Colab'da Transfer Learning (ör. EfficientNetB0 veya ResNet50) ile 4 sınıflı MR sınıflandırması yapan ve akademik metrikleri (Confusion Matrix, F1, ROC) çizen örnek bir Python kodu hazırlar mısın?
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Umut Ulaş Sayın İçin (Veri Ön İşleme, Literatür Matrisi ve Raporlama Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Veri Ön İşleme, Literatür Matrisi ve Test Sorumlusu" olarak görev yapıyorum (`/data_preprocessing/` ve `/docs/` klasörleri altında).
+Görevim:
+1. İlk aşamada tıbbi MR görüntülerinde uygulanan ön işleme tekniklerini (gürültü giderme, yoğunluk normalizasyonu, CLAHE, yeniden boyutlandırma, veri artırma) araştırmak ve ekibin okuduğu makaleleri tek bir "Literatür Karşılaştırma Tablosu"nda toplamak.
+2. Uygulama aşamasında ham MR görüntülerini standart `256x256` boyutuna getiren, normalize eden ve eğitim/doğrulama/test setlerine ayıran Python ön işleme scriptini hazırlamak.
+3. Makalede 2. İlgili Çalışmalar (Related Work) tablosunu ve 5. Sonuç, Kısıtlar ve Tartışma bölümlerini yazmak.
+
+Bana önce ekibin dolduracağı profesyonel bir "Literatür Karşılaştırma Tablosu" sütun yapısı ile akademik makale taslağı başlıklarını, ardından beyin MR görüntülerini temizleyip `256x256` boyutuna getiren ve normalize eden OpenCV/NumPy tabanlı örnek bir Python ön işleme kodu hazırlar mısın?
