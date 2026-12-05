@@ -1,0 +1,19 @@
+# ==============================================================================
+# PROJE ÇALIŞMA VE ÇALIŞTIRMA SIRASI (GOOGLE COLAB & PIPELINE)
+# ==============================================================================
+
+1. Ortam Kurulumu:
+   Google Colab üzerinde GPU (T4) çalışma zamanını aktif et ve gerekli kütüphaneleri yükle:
+   pip install tensorflow torch torchvision opencv-python nibabel scikit-learn matplotlib seaborn gradio
+
+2. Hasta Bazlı Veri Ön İşleme & 600 DPI Akış Diyagramı (Umut):
+   python data_preprocessing/preprocess.py -> data_preprocessing/reports/veri_akisi_600dpi.png oluştur.
+
+3. Segmentasyon 3 Model Kıyaslama Eğitimi (Mehmet Ali):
+   segmentation/unet_comparison.ipynb çalıştır -> saved_models/best_segmentation.h5 ve 600 DPI maske karşılaştırması oluştur.
+
+4. Sınıflandırma 3 Model Kıyaslama Eğitimi (Emre):
+   classification/cnn_comparison.ipynb çalıştır -> saved_models/best_classifier.h5, 600 DPI ROC-PR, Karışıklık Matrisi ve Cohen's Kappa tablosu oluştur.
+
+5. Uçtan Uca İki Aşamalı Sistem ve Demo Arayüzü (Dilan):
+   pipeline_and_demo/main_pipeline.ipynb (veya app.py) çalıştır -> MR görüntüsü yükleyip hem tümör maskesini hem tümör sınıfını test et.

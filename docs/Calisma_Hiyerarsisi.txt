@@ -1,0 +1,35 @@
+# ==============================================================================
+# BEYİN MR TÜMÖR SEGMENTASYONU VE SINIFLANDIRMASI ÇALIŞMA REHBERİ
+# ==============================================================================
+Proje Başlığı: Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması
+Ekip Üyeleri: Dilan Şirin, Mehmet Ali Denek, Emre Bilici, Umut Ulaş Sayın
+
+Bu rehber; akademik proje standartlarına (veri sızıntısız hasta bazlı ayrım, 3 model karşılaştırması, 600 DPI grafikler ve 5 başlıklı kompakt makale düzeni) göre hazırlanmıştır.
+
+--------------------------------------------------------------------------------
+### ADIM 1: Katmanlı Klasör Yapısı ve Veri Sızıntısı Kuralı
+- Ham veriler `data_preprocessing/raw/` altında (Drive'da) saklanır, asla değiştirilmez.
+- Hasta bazlı (patient-level) ayrılmış ve `256x256` boyutuna getirilmiş veriler `data_preprocessing/processed/` altına kaydedilir. (Aynı hastanın ardışık MR kesitleri kesinlikle hem train hem test setine düşmemelidir.)
+- Veri temizleme istatistikleri ve `600 DPI` Veri Akış Diyagramı `data_preprocessing/reports/` altına kaydedilir.
+
+--------------------------------------------------------------------------------
+### ADIM 2: Adım Adım Proje Akışı
+
+1. AŞAMA — Literatür Taraması ve Canlı Raporlama:
+   - Her ekip üyesi kendi alanıyla ilgili 2021–2026 arası en az 3–4 akademik makale okur ve `docs/Proje_Gorev_Dagilimi.xlsx` içindeki "Literatür Takip Tablosu"na işler.
+   - Yapılan her ön işleme ve deney adımı eşzamanlı olarak `docs/gelistirme-raporu.md` dosyasına kaydedilir.
+
+2. AŞAMA — Veri Ön İşleme ve Akış Diyagramı (Umut Ulaş Sayın):
+   - Ham görüntülerdeki bozuk/tekrarlı kesitler elenir, hasta bazlı train/val/test ayrımı yapılır, `256x256` boyutlandırma ve normalizasyon uygulanır.
+   - Çıktı: `600 DPI` **Şekil 1: Veri Akış Diyagramı** ve sınıf dağılım tablosu.
+
+3. AŞAMA — 3'lü Model Kıyaslamalı Eğitim (Mehmet Ali Denek & Emre Bilici):
+   - **Mehmet Ali (Segmentasyon):** Aynı veri bölmeleri üzerinde 3 mimariyi (U-Net, Attention U-Net, ResUNet) eğitir. Dice Score ve IoU sonuçlarını `ortalama ± std` formatında tablolar ve **600 DPI** maske karşılaştırma görselleri üretir.
+   - **Emre (Sınıflandırma):** Aynı veri bölmeleri üzerinde 3 mimariyi (ResNet50, EfficientNetB0, DenseNet121) eğitir. Önce eşik bağımsız **ROC-AUC ve PR-AUC** eğrilerini (`600 DPI`), ardından karar eşiğini açıklayıp **Karışıklık Matrislerini** (`600 DPI`) ve modeller arası **Cohen's Kappa (κ)** uyum tablosunu çıkarır.
+
+4. AŞAMA — İki Aşamalı Sistem Entegrasyonu ve Demo (Dilan Şirin):
+   - Seçilen en iyi segmentasyon ve sınıflandırma modellerini `pipeline_and_demo/` altında birleştirir; MR görüntüsü yüklendiğinde tümör sınırını maskeleyen ve tümör türünü yüzdesiyle veren demo arayüzünü oluşturur.
+
+5. AŞAMA — Ters Sıralı Kompakt Makale Yazımı (`docs/chapter-taslagi.md`):
+   - Önce teknik gövde yazılır: `2. Materyal ve Metot` → `3. Deneyler ve Sonuçlar` → `4. Tartışma (Sınırlılıklar dahil)` → `5. Sonuç`.
+   - Tüm sonuçlar kesinleştikten sonra en son **1. Giriş** (3 kısa paragraf, ~200 kelime) ve **Abstract (Öz)** Dilan tarafından yazılır.

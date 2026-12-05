@@ -1,0 +1,57 @@
+Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması projesi üzerinde çalışıyoruz.
+Ekip Üyeleri: Dilan Şirin, Mehmet Ali Denek, Emre Bilici, Umut Ulaş Sayın
+
+Ortak Mühendislik ve Akademik Standartlarımız:
+- Veri Sızıntısı Kuralı: Aynı hastaya ait ardışık MR dilimlerinin hem eğitim hem test setine düşmemesi için hasta bazlı (patient-level) ayrım yapılır.
+- Çoklu Model Kıyaslaması: Tek bir model eğitip bırakmak yerine aynı veri bölmeleri üzerinde 3 farklı mimari yarıştırılır.
+- Görsel Standardı: Tüm akademik grafikler (Veri Akışı, ROC-PR, Karışıklık Matrisleri, Segmentasyon Maskeleri) 600 DPI çözünürlükte üretilir.
+- Canlı Raporlama: Elde edilen tüm sayısal metrikler `docs/gelistirme-raporu.md` dosyasına işlenir.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Dilan Şirin İçin (Sistem Mimarisi, Entegrasyon, Demo & Giriş/Abstract Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Sistem Mimarisi ve Entegrasyon Sorumlusu" olarak görev yapıyorum (`/pipeline_and_demo/` klasörü altında).
+Görevim:
+1. İki aşamalı (Cascaded: Önce Segmentasyon, sonra Sınıflandırma) derin öğrenme mimarilerini incelemek.
+2. Mehmet Ali'nin seçtiği en iyi segmentasyon modeli ile Emre'nin seçtiği en iyi sınıflandırma modelini tek bir Python akışında birleştirmek; MR görüntüsü yüklendiğinde tümör sınırını maskeleyen ve tümör türünü olasılık yüzdesiyle veren Gradio demo arayüzünü oluşturmak ve **600 DPI** sistem mimarisi akış şemasını çizmek.
+3. Makalede diğer tüm bölümler tamamlandıktan sonra en son **Abstract (Öz)** ve **1. Giriş** (3 kısa paragraf, ~200 kelime; performans skoru içermeyen, abartısız ve doğrulanabilir literatüre dayalı) bölümlerini yazmak.
+
+Bana önce kaydedilmiş `.h5`/`.pth` segmentasyon ve sınıflandırma modellerini tek bir MR görüntüsü üzerinde ardışık çalıştıran ve Gradio arayüzüne bağlayan temiz Python kodunu hazırlar mısın?
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Mehmet Ali Denek İçin (Tümör Segmentasyonu - 3 Model Kıyaslama Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Tümör Segmentasyonu (Bölütleme) Sorumlusu" olarak görev yapıyorum (`/segmentation/` klasörü altında).
+Görevim:
+1. BraTS 2D MR kesitleri üzerinde aynı eğitim/doğrulama/test ayrımlarını kullanarak **3 farklı segmentasyon mimarisini** (1. Standart U-Net, 2. Attention U-Net, 3. ResUNet) eğitmek ve karşılaştırmak.
+2. Her model için **Dice Score ve IoU (Jaccard)** metriklerini `ortalama ± standart sapma` formatında hesaplamak; orijinal MR + gerçek maske + 3 modelin tahmin maskelerini yan yana gösteren **600 DPI** karşılaştırma grafiği üretmek.
+3. Bulguları `docs/gelistirme-raporu.md` dosyasına işlemek ve makalede **2.2 Segmentasyon Yöntemi** ile **3.2 Segmentasyon Bulguları** bölümlerini yazmak.
+
+Bana Google Colab'da aynı veri ayrımı üzerinde U-Net, Attention U-Net ve ResUNet modellerini eğitip Dice/IoU tablosu ile 600 DPI görsel çıktı üreten temiz Python kodunu hazırlar mısın?
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Emre Bilici İçin (Çoklu Tümör Sınıflandırma - 3 Model Kıyaslama Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Çoklu Tümör Sınıflandırma Sorumlusu" olarak görev yapıyorum (`/classification/` klasörü altında).
+Görevim:
+1. Çoklu beyin tümörü veri seti (Glioma, Meningioma, Pituitary, No Tumor) üzerinde aynı veri ayrımlarını kullanarak **3 farklı CNN mimarisini** (1. ResNet50, 2. EfficientNetB0, 3. DenseNet121) Transfer Learning ile eğitmek.
+2. Her model için **ROC-AUC, PR-AUC, Duyarlılık (Recall), Özgüllük (Specificity), Kesinlik (Precision), F1-Skoru ve Doğruluk** metriklerini hesaplamak; modeller arası karar uyumunu **Cohen's Kappa (κ)** ile ölçmek.
+3. Önce eşik bağımsız **ROC ve Precision-Recall (PR) eğrilerini (600 DPI)**, ardından seçilen karar eşiğine göre **Karışıklık Matrislerini (600 DPI)** üretmek.
+4. Bulguları `docs/gelistirme-raporu.md` dosyasına işlemek ve makalede **2.2 Sınıflandırma Yöntemi** ile **3.2 Sınıflandırma Bulguları** bölümlerini yazmak.
+
+Bana Google Colab'da ResNet50, EfficientNetB0 ve DenseNet121 modellerini aynı veri bölmelerinde kıyaslayan, Cohen's Kappa hesaplayan ve 600 DPI ROC-PR ile Karışıklık Matrisi çizen Python kodunu hazırlar mısın?
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Umut Ulaş Sayın İçin (Hasta Bazlı Veri Ön İşleme, Literatür Matrisi & Raporlama Sorumlusu) Promptu
+
+Ben "Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde Tümör Segmentasyonu ve Sınıflandırılması" projesinde "Veri Ön İşleme, Literatür Matrisi ve Raporlama Sorumlusu" olarak görev yapıyorum (`/data_preprocessing/` ve `/docs/` klasörleri altında).
+Görevim:
+1. `data_preprocessing/raw/` içindeki ham MR görüntülerini incelemek; bozuk veya birebir tekrar eden görüntüleri temizlemek ve aynı hastaya ait dilimlerin hem eğitim hem test setine düşmemesi için **hasta bazlı (patient-level)** ayrım yapmak.
+2. Görüntüleri `256x256` boyutuna getirip normalize ederek `data_preprocessing/processed/` altına kaydetmek; ham veriden temiz örnekleme geçişi gösteren **600 DPI Veri Akış Diyagramını** (`data_preprocessing/reports/veri_akisi_600dpi.png`) üretmek.
+3. Ekibin okuduğu makaleleri `docs/Proje_Gorev_Dagilimi.xlsx` içindeki literatür matrisinde toplamak; makalede **2.1 Veri Seti ve Ön İşleme**, **4.2 Çalışmanın Sınırlılıkları** ve **5. Sonuç** bölümlerini yazmak.
+
+Bana tekrar eden MR görüntülerini ayıklayan, hasta bazlı ayrım yapıp 256x256 normalize eden ve 600 DPI Veri Akış Diyagramı oluşturan Python kodunu hazırlar mısın?

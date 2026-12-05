@@ -1,0 +1,28 @@
+# ==============================================================================
+# LİTERATÜR TARAMASI VE VERİ SETİ REHBERİ
+# ==============================================================================
+
+1. Taranacak Akademik Veritabanları:
+   - Google Scholar (scholar.google.com)
+   - IEEE Xplore (ieeexplore.ieee.org)
+   - PubMed (pubmed.ncbi.nlm.nih.gov)
+   - ScienceDirect (sciencedirect.com)
+
+2. Ekip Üyelerine Göre Arama Anahtar Kelimeleri (2021–2026):
+   - Dilan Şirin (Mimari & İki Aşamalı Sistemler):
+     * "cascaded brain tumor segmentation and classification"
+     * "two-stage MRI brain tumor U-Net CNN"
+     * "ROI-based brain tumor classification deep learning"
+   - Mehmet Ali Denek (Segmentasyon & BraTS):
+     * "brain tumor segmentation U-Net Attention U-Net ResUNet BraTS"
+     * "2D U-Net MRI glioma segmentation Dice IoU"
+   - Emre Bilici (Çoklu Tümör Sınıflandırma):
+     * "brain tumor classification MRI ResNet50 EfficientNet DenseNet"
+     * "glioma meningioma pituitary classification transfer learning ROC-AUC"
+   - Umut Ulaş Sayın (Ön İşleme & Veri Sızıntısı):
+     * "MRI image preprocessing brain tumor normalization patient-level split"
+     * "data leakage brain MRI classification slice-level vs patient-level"
+
+3. Kullanılacak Temel Veri Setleri:
+   - Segmentasyon Veri Seti: BraTS (Brain Tumor Segmentation - T1, T1ce, T2, FLAIR sekansları ve piksel maskeleri)
+   - Sınıflandırma Veri Seti: Figshare Brain Tumor Dataset / Kaggle Brain Tumor MRI Dataset (Glioma, Meningioma, Pituitary, No Tumor)
