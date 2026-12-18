@@ -18,7 +18,46 @@ Bu çalışmanın temel katkıları şunlardır:
 ---
 
 ## 2. Veri Ön İşleme (Veri Ön İşleme)
-*(Bu bölüm Umut tarafından tamamlanacaktır: BraTS ve Sınıflandırma veri setlerinin birleştirilmesi, 256×256 boyutlandırma ve [0, 1] min-max normalizasyon adımları.)*
+### 2.1. Veri Setleri ve Ön İşleme
+
+Bu çalışmada segmentasyon ve sınıflandırma görevleri için ayrı veri koleksiyonları hazırlanmıştır. Segmentasyon için BraTS 2020 veri setinin piksel düzeyinde tümör maskesi bulunan 368 vakası kullanılmıştır. Her vaka T1, kontrastlı T1 (T1ce), T2 ve FLAIR sekanslarından oluşmaktadır. Sınıflandırma için Figshare beyin tümörü veri setinden 233 hastaya ait 3.064 kontrastlı MR görüntüsü kullanılmış; tümörsüz sınıfı oluşturmak amacıyla Gazi Brains 2020 kaynağından sağlıklı olarak seçilen 12 hastanın 242 kontrastlı T1 kesiti eklenmiştir. Gazi hasta etiketlerinin kaynak dokümantasyonuyla son doğrulaması tamamlanmadan dört sınıflı sonuçlar kesin kabul edilmemelidir. Veri kaynakları tek bir eşleştirilmiş hasta kohortu olarak değerlendirilmemiştir.
+
+**Veri temizleme ve hasta bazlı ayrım.** Figshare görüntülerinde boş, sabit yoğunluklu, okunamayan veya geçersiz veriler ve SHA-256 özetleri üzerinden birebir tekrarlar kontrol edilmiştir; uygulanan ilk kontrollerde elenmesi gereken görüntü bulunmamıştır. BraTS verilerinde MR sekansları ve maskelerin boyutları, afin dönüşümleri ve sayısal geçerliliği kontrol edilmiştir. Başlangıçtaki 57.040 aksiyel kesitten tamamen boş olan 6.280 kesit çıkarılmıştır. İşlenmiş dört kanallı görüntülerde tespit edilen tek birebir tekrar, maske eşitliği doğrulandıktan sonra eğitim grubundan çıkarılmıştır. Böylece 50.759 kesit elde edilmiştir. Gazi görüntülerinde sabit yoğunluklu veya sıfır dışı piksel oranı %10'un altında kalan kesitler kullanılmamış, işlenmiş görüntüler mevcut Figshare görüntüleriyle ve birbirleriyle birebir tekrar bakımından karşılaştırılmıştır.
+
+Aynı hastaya ait kesitlerin farklı veri bölmelerinde bulunmasını engellemek amacıyla hasta kimlikleri temel alınmıştır. BraTS için 257 eğitim, 55 doğrulama ve 56 test hastası; Figshare için sırasıyla 163, 35 ve 35 hasta ayrılmıştır. Figshare ayrımında tümör etiketlerine göre tabakalama uygulanmıştır. Gazi için ayrım 8, 2 ve 2 hasta olacak şekilde gerçekleştirilmiştir. Rastgelelik tohumu 42 olarak belirlenmiştir. Hasta sayısına dayalı ayrım nedeniyle görüntü sayılarının oranları hedeflenen yaklaşık %70/%15/%15 oranlarından farklılaşabilmektedir.
+
+**Tablo 1. BraTS veri ön işleme sonuçları.**
+
+| Veri bölmesi | Hasta | Ham kesit | Nihai kesit |
+|---|---:|---:|---:|
+| Eğitim | 257 | 39.835 | 35.431 |
+| Doğrulama | 55 | 8.525 | 7.577 |
+| Test | 56 | 8.680 | 7.751 |
+| Toplam | 368 | 57.040 | 50.759 |
+
+**Tablo 2. Sınıflandırma veri setinin görüntü düzeyindeki dağılımı.**
+
+| Sınıf | Eğitim | Doğrulama | Test | Toplam |
+|---|---:|---:|---:|---:|
+| Glioma | 982 | 236 | 208 | 1.426 |
+| Meningioma | 496 | 100 | 112 | 708 |
+| Hipofiz | 646 | 163 | 121 | 930 |
+| No Tumor | 162 | 40 | 40 | 242 |
+| Toplam | 2.286 | 539 | 481 | 3.306 |
+
+**Boyutlandırma ve yoğunluk normalizasyonu.** MR kesitleri 256 × 256 piksel boyutuna dönüştürülmüştür. Figshare görüntülerinde alan tabanlı, BraTS ve Gazi görüntülerinde doğrusal interpolasyon kullanılmıştır. BraTS maskelerinde ayrık etiket değerlerini (0, 1, 2, 4) korumak için en yakın komşu interpolasyonu uygulanmıştır. Her kesit ve MR kanalı bağımsız olarak Min-Max yöntemiyle [0, 1] aralığına ölçeklendirilmiştir:
+
+$$I_{norm} = \frac{I-I_{min}}{I_{max}-I_{min}+\varepsilon}, \qquad \varepsilon=10^{-8}.$$
+
+BraTS görüntüleri dört kanallı float16 diziler, maskeler ise uint8 diziler olarak hasta bazlı sıkıştırılmış NPZ dosyalarında saklanmıştır. Sınıflandırma görüntüleri tek kanallı float32 NPY dizileri halinde kaydedilmiştir. Bu çıktılar model eğitimine hazırlık niteliğindedir; üç kanallı sınıflandırma girdisi, dört kanallı segmentasyon girdisi ve ikili maske dönüşümleri model aşamasında ayrıca uyumlaştırılmalıdır.
+
+![Şekil 1. Veri ön işleme akış diyagramı](../data_preprocessing/reports/veri_akisi_600dpi.png)
+
+*Şekil 1. Segmentasyon ve sınıflandırma veri hazırlama süreçleri (600 DPI).*
+
+![Sınıf dağılımı](../data_preprocessing/reports/sinif_dagilimi_600dpi.png)
+
+*Şekil. Sınıflandırma görüntülerinin veri bölmelerine göre dağılımı (600 DPI).*
 
 ---
 
@@ -35,3 +74,20 @@ Bu çalışmanın temel katkıları şunlardır:
 
 ## 4. Deneysel Sonuçlar ve Tartışma (Deneysel Sonuçlar)
 *(Bu bölüm Mehmet Ali ve Emre'nin model eğitim metrikleri — Dice Skoru, IoU, Accuracy, F1-Score — tamamlandıktan sonra doldurulacaktır.)*
+
+
+### 4.2. Çalışmanın Sınırlılıkları
+
+Sınıflandırma veri setinde sınıflar arasında örneklem dengesizliği bulunmaktadır. Özellikle No Tumor sınıfının yalnızca 12 hastadan oluşması ve test bölümünde iki sağlıklı hastanın bulunması, bu sınıfa ilişkin performans tahminlerinin genellenebilirliğini sınırlandırmaktadır. Tümörlü görüntülerin Figshare, tümörsüz görüntülerin Gazi Brains 2020 kaynağından gelmesi nedeniyle sınıf etiketi ile veri kaynağı birbirine karışmaktadır. Model, tümör özellikleri yerine çekim protokolü, görüntü düzlemi veya tarayıcı farklılıklarını öğrenebilir. Bu nedenle dört sınıflı değerlendirme keşifsel niteliktedir; aynı kaynakta tümörlü ve tümörsüz vakaları içeren bağımsız bir kohortla doğrulama gerekmektedir.
+
+Hasta bazlı ayrım ve birebir tekrar kontrolleri veri sızıntısı riskini azaltmakla birlikte yakın benzerlik gösteren görüntülerin veya farklı kaynaklarda tekrarlanan kişilerin tamamının dışlandığını garanti etmez. Kesit bazlı Min-Max normalizasyonu hacim içindeki göreli yoğunluk ilişkilerini değiştirebilir; iki boyutlu analiz ise komşu kesitler arasındaki üç boyutlu anatomik bilgiyi doğrudan kullanmamaktadır. BraTS segmentasyon verisi ağırlıklı olarak glioma vakalarından oluştuğu için segmentasyon modelinin diğer tümör türlerine aktarılabilirliği ayrıca sınanmalıdır. Ayrıca sınıflandırma verileri tam kesit olarak hazırlanmış olup ROI ile eğitim ve çıkarım arasındaki tutarlılık henüz doğrulanmamıştır. Tümörsüz görüntülerde boş maske durumunun nasıl ele alınacağı da sistem entegrasyonunda belirlenmelidir.
+
+Bu aşamada bağımsız çok merkezli dış doğrulama ve klinik doğrulama yapılmış değildir. Sistem klinik tanı aracı olarak değerlendirilmemeli, araştırma amaçlı bir prototip olarak ele alınmalıdır.
+
+---
+
+## 5. Sonuç
+
+Bu çalışmanın veri hazırlama aşamasında hasta bazlı ayrım, görüntü temizleme, boyut standardizasyonu ve yoğunluk normalizasyonu gerçekleştirilerek segmentasyon için 50.759 kesit, sınıflandırma için 3.306 görüntü içeren iki ayrı veri koleksiyonu hazırlanmıştır. Bu veri düzeni, karşılaştırılacak modellerin görevlerine özgü ortak eğitim, doğrulama ve test bölmelerini kullanabilmesine temel oluşturmaktadır. Model eğitim ve entegrasyon sonuçları henüz bu taslağa eklenmediğinden yöntemlerin göreli başarısı veya klinik yararı hakkında kesin bir çıkarım yapılmamıştır. Gelecek çalışmalarda üç boyutlu hacimsel MR analizi, farklı merkezlerde bağımsız doğrulama ve dengeli, aynı kaynaklı tümörlü/tümörsüz örneklemlerin kullanılması önerilmektedir.
+
+*Not: Bu sonuç bölümü ön taslaktır; model karşılaştırmaları ve uçtan uca sistem değerlendirmesi tamamlandıktan sonra Dilan ile birlikte güncellenmelidir.*
