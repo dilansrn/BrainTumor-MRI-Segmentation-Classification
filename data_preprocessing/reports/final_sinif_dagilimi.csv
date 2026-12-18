@@ -1,0 +1,6 @@
+class_name,test,train,val,All
+Glioma,208,982,236,1426
+Meningioma,112,496,100,708
+No Tumor,40,162,40,242
+Pituitary,121,646,163,930
+All,481,2286,539,3306
