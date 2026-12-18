@@ -1,0 +1,93 @@
+# Derin Öğrenme Yöntemleriyle Beyin MR Görüntülerinde İki Aşamalı Tümör Segmentasyonu ve Sınıflandırması
+
+## Özet (Soyut)
+Beyin tümörlerinin erken ve doğru teşhisi, klinik tedavi planlaması ve hasta sağkalım oranları açısından kritik öneme sahiptir. Manyetik Rezonans Görüntüleme (MRG), yumuşak doku kontrastı yüksek olması sebebiyle beyin tümörlerinin incelenmesinde standart tanı aracı olarak kullanılmaktadır; ancak tümörlerin düzensiz morfolojik yapıları ve yoğunluk dağılımları manuel değerlendirmeyi zaman alıcı ve hataya açık hale getirmektedir. Bu çalışmada, beyin MR görüntülerinden tümör bölgesinin piksel düzeyinde ayrıştırılmasını (segmentasyon) ve ardından ilgili bölgenin tümör türüne göre sınıflandırılmasını gerçekleştiren iki aşamalı (cascaded) bir derin öğrenme mimarisi önerilmektedir. Önerilen sistemde ilk aşamada segmentasyon modelleri aracılığıyla tümör maskesi çıkarılmakta, elde edilen ilgi bölgesi (ROI) maskeleme işlemiyle arka plandaki sağlıklı dokulardan izole edilmekte ve ikinci aşamada yalnızca tümör odakli görüntü üzerinden sınıflandırma yapılmaktadır. Geliştirilen uçtan uca entegre yapı, klinik karar destek süreçlerini hızlandırmak amacıyla etkileşimli bir web arayüzü ile sunulmuştur.
+
+---
+
+## 1. Giriş (Giriş)
+Beyin tümörleri, merkezi sinir sisteminde anormal hücre çoğalmasıyla ortaya çıkan ve yüksek mortalite riski taşıyan karmaşık patolojik oluşumlardır. Klinik pratikte en sık karşılaşılan birincil beyin tümörleri arasında **Glioma**, **Meningioma** ve **Hipofiz (Hipofiz)** tümörleri yer almaktadır. Doğru tedavi protokolünün (cerrahi müdahale, radyoterapi veya kemoterapi) belirlenebilmesi için tümörün hem anatomik sınırlarının hassas biçimde tespit edilmesi hem de patolojik alt türünün doğru sınıflandırılması gerekmektedir.
+
+Geleneksel radyolojik incelemelerde MR kesitlerinin uzman hekimler tarafından manuel olarak yorumlanması, yüksek iş yükü altında gözlemciler arası değişkenliğe ve teşhis gecikmelerine yol açabilmektedir. Son yıllarda derin öğrenme tabanlı evrişimli sinir ağları (CNN) ve kodlayıcı-çözücü (encoder-decoder) mimarileri, tıbbi görüntü analizinde insan uzman seviyesine yakın başarımlar sergilemiştir. Ancak literatürdeki çalışmaların büyük bir kısmı ya yalnızca tümör sınırlarını belirleyen segmentasyon görevine ya da tüm beyin kesitini girdi olarak alan sınıflandırma görevine odaklanmaktadır. Tüm kesit üzerinden yapılan doğrudan sınıflandırmalarda, görüntüdeki sağlıklı beyin dokularının ve arka plan gürültüsünün modelin dikkatini dağıtabilmesi önemli bir kısıt oluşturmaktadır.
+
+Bu çalışmanın temel katkıları şunlardır:
+1. **İki Aşamalı (Cascaded) Mimari Entegrasyonu:** Segmentasyon aşamasında üretilen ikili (binary) tümör maskesini kullanarak sınıflandırma modelini yalnızca tümör bölgesine (ROI) odaklayan uçtan uca bir iş akışı tasarlanmıştır.
+2. **Modüler Karşılaştırma ve En İyi Model Seçimi:** Veri ön işleme, segmentasyon ve sınıflandırma adımları modüler biçimde kurgulanarak farklı derin öğrenme mimarilerinin performansları karşılaştırılmıştır.
+3. **Etkileşimli Klinik Demo Arayüzü:** Eğitilen modellerin gerçek zamanlı olarak test edilebilmesi için Gradio tabanlı kullanıcı dostu bir prototip arayüz geliştirilmiştir.
+
+---
+
+## 2. Veri Ön İşleme (Veri Ön İşleme)
+### 2.1. Veri Setleri ve Ön İşleme
+
+Bu çalışmada segmentasyon ve sınıflandırma görevleri için ayrı veri koleksiyonları hazırlanmıştır. Segmentasyon için BraTS 2020 veri setinin piksel düzeyinde tümör maskesi bulunan 368 vakası kullanılmıştır. Her vaka T1, kontrastlı T1 (T1ce), T2 ve FLAIR sekanslarından oluşmaktadır. Sınıflandırma için Figshare beyin tümörü veri setinden 233 hastaya ait 3.064 kontrastlı MR görüntüsü kullanılmış; tümörsüz sınıfı oluşturmak amacıyla Gazi Brains 2020 kaynağından sağlıklı olarak seçilen 12 hastanın 242 kontrastlı T1 kesiti eklenmiştir. Gazi hasta etiketlerinin kaynak dokümantasyonuyla son doğrulaması tamamlanmadan dört sınıflı sonuçlar kesin kabul edilmemelidir. Veri kaynakları tek bir eşleştirilmiş hasta kohortu olarak değerlendirilmemiştir.
+
+**Veri temizleme ve hasta bazlı ayrım.** Figshare görüntülerinde boş, sabit yoğunluklu, okunamayan veya geçersiz veriler ve SHA-256 özetleri üzerinden birebir tekrarlar kontrol edilmiştir; uygulanan ilk kontrollerde elenmesi gereken görüntü bulunmamıştır. BraTS verilerinde MR sekansları ve maskelerin boyutları, afin dönüşümleri ve sayısal geçerliliği kontrol edilmiştir. Başlangıçtaki 57.040 aksiyel kesitten tamamen boş olan 6.280 kesit çıkarılmıştır. İşlenmiş dört kanallı görüntülerde tespit edilen tek birebir tekrar, maske eşitliği doğrulandıktan sonra eğitim grubundan çıkarılmıştır. Böylece 50.759 kesit elde edilmiştir. Gazi görüntülerinde sabit yoğunluklu veya sıfır dışı piksel oranı %10'un altında kalan kesitler kullanılmamış, işlenmiş görüntüler mevcut Figshare görüntüleriyle ve birbirleriyle birebir tekrar bakımından karşılaştırılmıştır.
+
+Aynı hastaya ait kesitlerin farklı veri bölmelerinde bulunmasını engellemek amacıyla hasta kimlikleri temel alınmıştır. BraTS için 257 eğitim, 55 doğrulama ve 56 test hastası; Figshare için sırasıyla 163, 35 ve 35 hasta ayrılmıştır. Figshare ayrımında tümör etiketlerine göre tabakalama uygulanmıştır. Gazi için ayrım 8, 2 ve 2 hasta olacak şekilde gerçekleştirilmiştir. Rastgelelik tohumu 42 olarak belirlenmiştir. Hasta sayısına dayalı ayrım nedeniyle görüntü sayılarının oranları hedeflenen yaklaşık %70/%15/%15 oranlarından farklılaşabilmektedir.
+
+**Tablo 1. BraTS veri ön işleme sonuçları.**
+
+| Veri bölmesi | Hasta | Ham kesit | Nihai kesit |
+|---|---:|---:|---:|
+| Eğitim | 257 | 39.835 | 35.431 |
+| Doğrulama | 55 | 8.525 | 7.577 |
+| Test | 56 | 8.680 | 7.751 |
+| Toplam | 368 | 57.040 | 50.759 |
+
+**Tablo 2. Sınıflandırma veri setinin görüntü düzeyindeki dağılımı.**
+
+| Sınıf | Eğitim | Doğrulama | Test | Toplam |
+|---|---:|---:|---:|---:|
+| Glioma | 982 | 236 | 208 | 1.426 |
+| Meningioma | 496 | 100 | 112 | 708 |
+| Hipofiz | 646 | 163 | 121 | 930 |
+| No Tumor | 162 | 40 | 40 | 242 |
+| Toplam | 2.286 | 539 | 481 | 3.306 |
+
+**Boyutlandırma ve yoğunluk normalizasyonu.** MR kesitleri 256 × 256 piksel boyutuna dönüştürülmüştür. Figshare görüntülerinde alan tabanlı, BraTS ve Gazi görüntülerinde doğrusal interpolasyon kullanılmıştır. BraTS maskelerinde ayrık etiket değerlerini (0, 1, 2, 4) korumak için en yakın komşu interpolasyonu uygulanmıştır. Her kesit ve MR kanalı bağımsız olarak Min-Max yöntemiyle [0, 1] aralığına ölçeklendirilmiştir:
+
+$$I_{norm} = \frac{I-I_{min}}{I_{max}-I_{min}+\varepsilon}, \qquad \varepsilon=10^{-8}.$$
+
+BraTS görüntüleri dört kanallı float16 diziler, maskeler ise uint8 diziler olarak hasta bazlı sıkıştırılmış NPZ dosyalarında saklanmıştır. Sınıflandırma görüntüleri tek kanallı float32 NPY dizileri halinde kaydedilmiştir. Bu çıktılar model eğitimine hazırlık niteliğindedir; üç kanallı sınıflandırma girdisi, dört kanallı segmentasyon girdisi ve ikili maske dönüşümleri model aşamasında ayrıca uyumlaştırılmalıdır.
+
+![Şekil 1. Veri ön işleme akış diyagramı](../data_preprocessing/reports/veri_akisi_600dpi.png)
+
+*Şekil 1. Segmentasyon ve sınıflandırma veri hazırlama süreçleri (600 DPI).*
+
+![Sınıf dağılımı](../data_preprocessing/reports/sinif_dagilimi_600dpi.png)
+
+*Şekil. Sınıflandırma görüntülerinin veri bölmelerine göre dağılımı (600 DPI).*
+
+---
+
+## 3. Önerilen Sistem Mimarisi (Önerilen Cascaded Pipeline)
+Önerilen sistem, ham MR görüntüsünden nihai tanı tahminine kadar dört temel modülden oluşan ardışık bir boru hattı (pipeline) yapısına sahiptir:
+
+1. **Girdi ve Standartlaştırma Modülü:** Sisteme yüklenen tek kanallı veya üç kanallı ham beyin MR görüntüsü, tüm modellerle uyumluluk sağlamak amacıyla $256 \times 256 \times 3$ boyutuna yeniden ölçeklendirilir ve piksel yoğunluk değerleri $[0, 1]$ aralığına normalize edilir.
+2. **Aşama 1 – Tümör Segmentasyonu:** Normalize edilmiş görüntü, eğitilmiş segmentasyon modeline girdi olarak verilir. Model, her bir pikselin tümör dokusuna ait olma olasılığını hesaplar ve $0.5$ eşik değeri uygulanarak ikili tümör maskesi ($M \in \{0, 1\}^{256 \times 256}$) elde edilir.
+3. **İlgi Bölgesi (ROI) Çıkarımı:** Üretilen ikili maske ile yeniden boyutlandırılmış orijinal MR görüntüsü piksel bazında çarpılarak ($I_{\text{ROI}} = I_{\text{orig}} \odot M$) tümör dışındaki anatomik yapılar bastırılır ve yalnızca tümör dokusunu içeren odaklanmış görüntü oluşturulur.
+4. **Aşama 2 – Tümör Sınıflandırma:** İzole edilen $I_{\text{ROI}}$ görüntüsü, sınıflandırma modeline aktarılır. Çıkış katmanındaki Softmax aktivasyon fonksiyonu aracılığıyla görüntünün **Glioma**, **Meningioma**, **Hipofiz** veya **Sağlıklı** sınıflarına ait olma olasılık dağılımı hesaplanır.
+5. **Görselleştirme ve Arayüz Katmanı:** Son aşamada, tespit edilen tümör sınırları orijinal MR görüntüsü üzerine yarı saydam renk katmanı olarak bindirilir; segmentasyon bindirmesi, kırpılmış ROI görüntüsü ve sınıf güven skorları eşzamanlı olarak kullanıcı arayüzünde sunulur.
+
+---
+
+## 4. Deneysel Sonuçlar ve Tartışma (Deneysel Sonuçlar)
+*(Bu bölüm Mehmet Ali ve Emre'nin model eğitim metrikleri — Dice Skoru, IoU, Accuracy, F1-Score — tamamlandıktan sonra doldurulacaktır.)*
+
+
+### 4.2. Çalışmanın Sınırlılıkları
+
+Sınıflandırma veri setinde sınıflar arasında örneklem dengesizliği bulunmaktadır. Özellikle No Tumor sınıfının yalnızca 12 hastadan oluşması ve test bölümünde iki sağlıklı hastanın bulunması, bu sınıfa ilişkin performans tahminlerinin genellenebilirliğini sınırlandırmaktadır. Tümörlü görüntülerin Figshare, tümörsüz görüntülerin Gazi Brains 2020 kaynağından gelmesi nedeniyle sınıf etiketi ile veri kaynağı birbirine karışmaktadır. Model, tümör özellikleri yerine çekim protokolü, görüntü düzlemi veya tarayıcı farklılıklarını öğrenebilir. Bu nedenle dört sınıflı değerlendirme keşifsel niteliktedir; aynı kaynakta tümörlü ve tümörsüz vakaları içeren bağımsız bir kohortla doğrulama gerekmektedir.
+
+Hasta bazlı ayrım ve birebir tekrar kontrolleri veri sızıntısı riskini azaltmakla birlikte yakın benzerlik gösteren görüntülerin veya farklı kaynaklarda tekrarlanan kişilerin tamamının dışlandığını garanti etmez. Kesit bazlı Min-Max normalizasyonu hacim içindeki göreli yoğunluk ilişkilerini değiştirebilir; iki boyutlu analiz ise komşu kesitler arasındaki üç boyutlu anatomik bilgiyi doğrudan kullanmamaktadır. BraTS segmentasyon verisi ağırlıklı olarak glioma vakalarından oluştuğu için segmentasyon modelinin diğer tümör türlerine aktarılabilirliği ayrıca sınanmalıdır. Ayrıca sınıflandırma verileri tam kesit olarak hazırlanmış olup ROI ile eğitim ve çıkarım arasındaki tutarlılık henüz doğrulanmamıştır. Tümörsüz görüntülerde boş maske durumunun nasıl ele alınacağı da sistem entegrasyonunda belirlenmelidir.
+
+Bu aşamada bağımsız çok merkezli dış doğrulama ve klinik doğrulama yapılmış değildir. Sistem klinik tanı aracı olarak değerlendirilmemeli, araştırma amaçlı bir prototip olarak ele alınmalıdır.
+
+---
+
+## 5. Sonuç
+
+Bu çalışmanın veri hazırlama aşamasında hasta bazlı ayrım, görüntü temizleme, boyut standardizasyonu ve yoğunluk normalizasyonu gerçekleştirilerek segmentasyon için 50.759 kesit, sınıflandırma için 3.306 görüntü içeren iki ayrı veri koleksiyonu hazırlanmıştır. Bu veri düzeni, karşılaştırılacak modellerin görevlerine özgü ortak eğitim, doğrulama ve test bölmelerini kullanabilmesine temel oluşturmaktadır. Model eğitim ve entegrasyon sonuçları henüz bu taslağa eklenmediğinden yöntemlerin göreli başarısı veya klinik yararı hakkında kesin bir çıkarım yapılmamıştır. Gelecek çalışmalarda üç boyutlu hacimsel MR analizi, farklı merkezlerde bağımsız doğrulama ve dengeli, aynı kaynaklı tümörlü/tümörsüz örneklemlerin kullanılması önerilmektedir.
+
+*Not: Bu sonuç bölümü ön taslaktır; model karşılaştırmaları ve uçtan uca sistem değerlendirmesi tamamlandıktan sonra Dilan ile birlikte güncellenmelidir.*
