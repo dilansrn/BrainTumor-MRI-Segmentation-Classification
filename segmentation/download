@@ -1,0 +1,11 @@
+*.nii.gz
+
+# Segmentasyon (Mehmet Ali): model ağırlıkları, ara kayıtlar ve önbellek Drive'da tutulur
+*.nii
+data_preprocessing/raw/BraTS*/
+saved_models/*.h5
+saved_models/*.keras
+saved_models/seg_checkpoints*/
+data_preprocessing/processed/brats2d_seg_onbellek/
+*_hizli_test*
+.ipynb_checkpoints/
