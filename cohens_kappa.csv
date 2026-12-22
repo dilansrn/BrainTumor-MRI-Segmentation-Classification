@@ -1,0 +1,4 @@
+Model_Pair,Cohens_Kappa
+ResNet50 - EfficientNetB0,0.7658
+ResNet50 - DenseNet121,0.8439
+EfficientNetB0 - DenseNet121,0.8011
