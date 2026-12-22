@@ -75,8 +75,25 @@ BraTS görüntüleri dört kanallı float16 diziler, maskeler ise uint8 diziler 
 ## 4. Deneysel Sonuçlar ve Tartışma (Deneysel Sonuçlar)
 *(Bu bölüm Mehmet Ali ve Emre'nin model eğitim metrikleri — Dice Skoru, IoU, Accuracy, F1-Score — tamamlandıktan sonra doldurulacaktır.)*
 
+### 4.2. Tümör Sınıflandırma Deneysel Bulguları
 
-### 4.2. Çalışmanın Sınırlılıkları
+Çalışmanın sınıflandırma aşamasında, 4 sınıflı (`Glioma`, `Meningioma`, `No Tumor`, `Pituitary`) beyin MR görüntüleri üzerinde **DenseNet121**, **ResNet50** ve **EfficientNetB0** mimarileri karşılaştırılmıştır. Veri sızıntısını (data leakage) önlemek amacıyla doğrulama (`validation`) kümesi, eğitim kümesinden %15 oranında tabakalı (stratified) olarak ayrılmış; test kümesine eğitim ve hiperparametre seçimi sırasında hiçbir şekilde temas edilmemiştir.
+
+Tüm modeller iki aşamalı Transfer Öğrenme stratejisi ile eğitilmiştir: ilk aşamada omurga katmanları dondurularak sınıflandırma başlığı 12 epoch boyunca ısıtılmış, ikinci aşamada ise omurganın son %50 katmanı açılarak **CosineDecay** öğrenme oranı çizelgesi ve `Glioma` sınıfına yönelik `class_weight` dengelemesi ile 25 epoch ince ayar (fine-tuning) gerçekleştirilmiştir. Doğrulama kümesinde modeller %92.61–%96.07 aralığında doğruluk elde etmiştir. Bağımsız test kümesindeki (n = 394) performans sonuçları Tablo 2'de özetlenmiştir.
+
+**Tablo 2.** Bağımsız test kümesi üzerinde sınıflandırma modellerinin performans karşılaştırması.
+
+| Model | ROC-AUC | PR-AUC | Duyarlılık (Recall) | Özgüllük (Specificity) | Kesinlik (Precision) | F1-Skoru (Macro) | Doğruluk (Accuracy) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **DenseNet121** | **0.9376** | **0.8821** | **0.8053** | **0.9348** | 0.8346 | **0.7908** | **0.8096** |
+| ResNet50 | 0.9332 | 0.8804 | 0.7971 | 0.9322 | **0.8574** | 0.7869 | 0.8046 |
+| EfficientNetB0 | 0.9300 | 0.8762 | 0.7892 | 0.9270 | 0.8369 | 0.7762 | 0.7893 |
+
+Modeller arasında en yüksek genel doğruluk (%80.96), Macro F1-skoru (0.7908), ROC-AUC (0.9376), PR-AUC (0.8821) ve özgüllük (0.9348) değerlerine **DenseNet121** mimarisi ulaşmıştır. Sınıf bazlı incelemede modeller `No Tumor` (Recall: 0.98–1.00), `Meningioma` (Recall: 0.90–0.97) ve `Pituitary` (Recall: 0.86–0.89) sınıflarında yüksek başarı sergilerken; test kümesindeki `Glioma` örneklerinde dağılımsal farklılıklara (domain shift) bağlı olarak daha düşük duyarlılık (0.37–0.41) ve yüksek kesinlik (0.91–0.97) gözlenmiştir.
+
+Ayrıca modellerin tahmin tutarlılığını ölçmek amacıyla hesaplanan **Cohen's Kappa ($\kappa$)** değerleri yüksek bir uyum sergilemektedir: **ResNet50–DenseNet121** çifti arasında `κ = 0.8439` (*neredeyse mükemmel uyum*), **EfficientNetB0–DenseNet121** çifti arasında `κ = 0.8011` ve **ResNet50–EfficientNetB0** çifti arasında `κ = 0.7658` (*önemli uyum*) elde edilmiştir. Nihai iki aşamalı sistem entegrasyonunda en iyi performansı gösteren `DenseNet121` modeli (`saved_models/best_classifier.h5`) kullanılmıştır.
+
+### 4.3. Çalışmanın Sınırlılıkları
 
 Sınıflandırma veri setinde sınıflar arasında örneklem dengesizliği bulunmaktadır. Özellikle No Tumor sınıfının yalnızca 12 hastadan oluşması ve test bölümünde iki sağlıklı hastanın bulunması, bu sınıfa ilişkin performans tahminlerinin genellenebilirliğini sınırlandırmaktadır. Tümörlü görüntülerin Figshare, tümörsüz görüntülerin Gazi Brains 2020 kaynağından gelmesi nedeniyle sınıf etiketi ile veri kaynağı birbirine karışmaktadır. Model, tümör özellikleri yerine çekim protokolü, görüntü düzlemi veya tarayıcı farklılıklarını öğrenebilir. Bu nedenle dört sınıflı değerlendirme keşifsel niteliktedir; aynı kaynakta tümörlü ve tümörsüz vakaları içeren bağımsız bir kohortla doğrulama gerekmektedir.
 
