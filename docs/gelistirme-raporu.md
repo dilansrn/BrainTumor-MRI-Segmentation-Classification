@@ -79,18 +79,20 @@ Aynı veri bölmeleri üzerinde 3 mimari karşılaştırılmıştır:
 * **Üretilen Görsel (600 DPI):** `segmentation/segmentasyon_karsilastirma_600dpi.png`
 
 ## 3. Sınıflandırma Deneysel Bulguları (Emre Bilici)
-Aynı veri bölmeleri üzerinde 3 CNN mimarisi karşılaştırılmıştır (Karar eşiği ve çoklu sınıf metrikleri):
+Aynı sızıntısız veri bölmeleri (`val` seti `train`den %15 stratified olarak ayrılmıştır; doğrulama doğrulukları %92.61–%96.07 aralığındadır) üzerinde 3 CNN mimarisi iki aşamalı (ısınma + son %50 katman fine-tuning, CosineDecay ve `class_weight`) Transfer Öğrenme ile karşılaştırılmıştır:
+
 | Model | ROC-AUC | PR-AUC | Duyarlılık (Recall) | Özgüllük (Specificity) | Kesinlik (Precision) | F1-Skoru | Doğruluk (Accuracy) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| ResNet50 | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` |
-| EfficientNetB0 | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` |
-| DenseNet121 | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` | `[0.xxx]` |
+| DenseNet121 | 0.9376 | 0.8821 | 0.8053 | 0.9348 | 0.8346 | 0.7908 | 0.8096 |
+| ResNet50 | 0.9332 | 0.8804 | 0.7971 | 0.9322 | 0.8574 | 0.7869 | 0.8046 |
+| EfficientNetB0 | 0.9300 | 0.8762 | 0.7892 | 0.9270 | 0.8369 | 0.7762 | 0.7893 |
 
 * **Modeller Arası Uyum (Cohen's κ):**
-  * ResNet50 – EfficientNetB0: `κ = [0.xxx]`
-  * ResNet50 – DenseNet121: `κ = [0.xxx]`
-  * EfficientNetB0 – DenseNet121: `κ = [0.xxx]`
-* **Üretilen Görseller (600 DPI):** `classification/roc_pr_600dpi.png`, `classification/karisiklik_matrisleri_600dpi.png`
+  * ResNet50 – DenseNet121: `κ = 0.8439`
+  * EfficientNetB0 – DenseNet121: `κ = 0.8011`
+  * ResNet50 – EfficientNetB0: `κ = 0.7658`
+* **Seçilen En İyi Model:** `DenseNet121` (Macro F1: `0.7908`, ROC-AUC: `0.9376`, Accuracy: `%80.96`) → `saved_models/best_classifier.h5`
+* **Üretilen Görseller (600 DPI):** `classification/results/roc_pr_600dpi.png`, `classification/results/karisiklik_matrisleri_600dpi.png`
 
 ## 4. İki Aşamalı Sistem Entegrasyonu (Dilan Şirin)
 * Seçilen en iyi segmentasyon modeli + en iyi sınıflandırma modeli uçtan uca bağlandı.
