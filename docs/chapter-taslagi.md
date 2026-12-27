@@ -134,6 +134,20 @@ Bu aşamada bağımsız çok merkezli dış doğrulama ve klinik doğrulama yap�
 
 ## 5. Sonuç
 
-Bu çalışmanın veri hazırlama aşamasında hasta bazlı ayrım, görüntü temizleme, boyut standardizasyonu ve yoğunluk normalizasyonu gerçekleştirilerek segmentasyon için 50.759 kesit, sınıflandırma için 3.306 görüntü içeren iki ayrı veri koleksiyonu hazırlanmıştır. Bu veri düzeni, karşılaştırılacak modellerin görevlerine özgü ortak eğitim, doğrulama ve test bölmelerini kullanabilmesine temel oluşturmaktadır. Model eğitim ve entegrasyon sonuçları henüz bu taslağa eklenmediğinden yöntemlerin göreli başarısı veya klinik yararı hakkında kesin bir çıkarım yapılmamıştır. Gelecek çalışmalarda üç boyutlu hacimsel MR analizi, farklı merkezlerde bağımsız doğrulama ve dengeli, aynı kaynaklı tümörlü/tümörsüz örneklemlerin kullanılması önerilmektedir.
+Bu çalışmada beyin MR görüntülerinde tümör bölgesinin önce segmentasyonu, ardından elde edilen ilgi bölgesi (ROI) üzerinden tümör türünün sınıflandırılmasını gerçekleştiren iki aşamalı (cascaded) bir derin öğrenme mimarisi tasarlanmış ve değerlendirilmiştir. Segmentasyon aşamasında BraTS 2020 veri setindeki 56 test hastası üzerinde U-Net (Dice: 0,859, IoU: 0,767) ile Attention U-Net (Dice: 0,855, IoU: 0,765) istatistiksel olarak benzer performans sergilemiş (p = 0,65), ResUNet (Dice: 0,843, IoU: 0,743) ise her iki modelin az ancak anlamlı biçimde gerisinde kalmıştır. Sınıflandırma aşamasında ise bağımsız test kümesinde (n = 394) en yüksek genel doğruluk (%80,96), Macro F1-skoru (0,7908) ve ROC-AUC (0,9376) değerlerine DenseNet121 mimarisi ulaşmıştır. Gelecek çalışmalarda üç boyutlu hacimsel MR analizi, eşit eğitim bütçeleriyle çoklu tohum deneyleri, farklı merkezlerde bağımsız doğrulama ve aynı kaynaklı dengeli tümörlü/tümörsüz örneklemlerin kullanılması önerilmektedir.
 
-*Not: Bu sonuç bölümü ön taslaktır; model karşılaştırmaları ve uçtan uca sistem değerlendirmesi tamamlandıktan sonra Dilan ile birlikte güncellenmelidir.*
+---
+
+## Kaynaklar
+1. Ronneberger O, Fischer P, Brox T. U-Net: Convolutional networks for biomedical image segmentation. *MICCAI 2015*, LNCS 9351, s. 234–241, 2015.
+2. Oktay O, Schlemper J, Le Folgoc L, vd. Attention U-Net: Learning where to look for the pancreas. arXiv:1804.03999, 2018.
+3. Zhang Z, Liu Q, Wang Y. Road extraction by deep residual U-Net. *IEEE Geoscience and Remote Sensing Letters*, 15(5):749–753, 2018.
+4. Menze BH, Jakab A, Bauer S, vd. The multimodal brain tumor image segmentation benchmark (BRATS). *IEEE Transactions on Medical Imaging*, 34(10):1993–2024, 2015.
+5. Bakas S, Akbari H, Sotiras A, vd. Advancing The Cancer Genome Atlas glioma MRI collections with expert segmentation labels and radiomic features. *Scientific Data*, 4:170117, 2017.
+6. Bakas S, Reyes M, Jakab A, vd. Identifying the best machine learning algorithms for brain tumor segmentation, progression assessment, and overall survival prediction in the BRATS challenge. arXiv:1811.02629, 2018.
+7. Isensee F, Jäger PF, Full PM, Vollmuth P, Maier-Hein KH. nnU-Net for brain tumor segmentation. *BrainLes 2020 (MICCAI Workshop)*, LNCS, Springer, 2021. arXiv:2011.00848.
+8. Maji D, Sigedar P, Singh M. Attention Res-UNet with Guided Decoder for semantic segmentation of brain tumors. *Biomedical Signal Processing and Control*, 71:103077, 2022. doi:10.1016/j.bspc.2021.103077.
+9. Sundaresan V, Griffanti L, Jenkinson M. Brain tumour segmentation using a triplanar ensemble of U-Nets. *BrainLes 2020 (MICCAI Workshop)*, LNCS, Springer, 2021. doi:10.1007/978-3-030-72084-1_31.
+10. Ong MJ, Ung SY, Goh SK, Zhong JY. Demystifying deep learning-based brain tumor segmentation with 3D UNets and explainable AI (XAI): A comparative analysis. arXiv:2510.07785, 2025 (ön baskı).
+11. Milletari F, Navab N, Ahmadi SA. V-Net: Fully convolutional neural networks for volumetric medical image segmentation. *3DV 2016*, s. 565–571, 2016.
+12. He K, Zhang X, Ren S, Sun J. Identity mappings in deep residual networks. *ECCV 2016*, LNCS 9908, s. 630–645, 2016.
