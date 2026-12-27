@@ -73,7 +73,36 @@ BraTS görüntüleri dört kanallı float16 diziler, maskeler ise uint8 diziler 
 ---
 
 ## 4. Deneysel Sonuçlar ve Tartışma (Deneysel Sonuçlar)
-*(Bu bölüm Mehmet Ali ve Emre'nin model eğitim metrikleri — Dice Skoru, IoU, Accuracy, F1-Score — tamamlandıktan sonra doldurulacaktır.)*
+### 4.1. Tümör Segmentasyonu
+
+#### 4.1.1. Yöntem ve Deney Kurgusu
+Tümör segmentasyonu, çok merkezli BraTS 2020 glioma MR veri seti [4–6] üzerinde iki boyutlu (2B) ikili bölütleme problemi olarak ele alınmıştır. Her hastanın FLAIR sekansından aksiyal kesitler çıkarılmıştır. Hedef maske, uzman etiketlerindeki nekrotik/kontrast tutmayan çekirdek, peritümöral ödem ve kontrast tutan tümör bölgelerinin birleşimi olan **tüm tümör (WT)** bölgesidir. Tek kanallı FLAIR girdisinin seçilmesinin nedeni, segmentasyon modelinin iki aşamalı sistemde tek bir gri tonlu MR kesitiyle çalışabilmesidir.
+
+Yoğunluklar her hacim için yalnızca beyin vokselleri üzerinden %0,5–99,5 persentil aralığına kırpılmış ve min–max yöntemiyle [0, 1] aralığına ölçeklenmiştir. 240×240 boyutlu kesitler, maske etiketlerini enterpolasyonla bozmamak için ortalanarak sıfırla doldurulmuş ve 256×256 boyutuna getirilmiştir. Veri sızıntısını önlemek amacıyla ayrım hasta düzeyinde yapılmış (eğitim/doğrulama/test = %70/%15/%15, sabit tohum), aynı hastaya ait hiçbir kesit birden fazla kümede yer almamıştır. Eğitim ve doğrulama kümelerinde tümör içeren tüm kesitler ile bunların %15'i oranında rastgele seçilmiş tümörsüz beyin kesiti kullanılmış, beyin dokusu içermeyen kesitler elenmiştir. Eğitim sırasında yalnızca anatomik olarak makul artırımlar (sol–sağ çevirme, ±%10 yoğunluk ölçekleme) uygulanmıştır.
+
+Üç mimari karşılaştırılmıştır: (i) **U-Net** [1]: her seviyede iki 3×3 evrişim–toplu normalizasyon–ReLU bloğu, maksimum havuzlama ve atlama bağlantılarıyla birleştirilen transpoze evrişimli kod çözücü; (ii) **Attention U-Net** [2]: U-Net'in atlama bağlantılarına, kod çözücünün kaba ölçekli özelliklerini yönlendirme sinyali olarak kullanan toplamsal dikkat kapıları eklenmiş hâli; (iii) **ResUNet** [3]: evrişim blokları yerine ön-aktivasyonlu artık bloklar [12] ve adım-2 evrişimle örnekleme azaltma kullanan kodlayıcı–kod çözücü. Adil bir karşılaştırma için üç modelde de derinlik (4 seviye) ve filtre sayıları (32–64–128–256, darboğazda 512) aynı tutulmuştur. Parametre sayıları sırasıyla U-Net için **7,77 M**, Attention U-Net için **8,12 M** ve ResUNet için **8,30 M**'dir.
+
+Tüm modeller aynı kayıp fonksiyonu (ikili çapraz entropi + Dice kaybı [11]), optimizasyon algoritması (Adam, başlangıç öğrenme hızı 10⁻³, doğrulama Dice'ı 3 epoch iyileşmediğinde yarıya indirme) ve toplu boyut (16) ile eğitilmiştir. Donanım ve oturum süre kısıtları nedeniyle U-Net modeli **en fazla 40 epoch ve 8 epoch sabırlı erken durdurma (40/8)** bütçesiyle, Attention U-Net ve ResUNet modelleri ise **en fazla 20 epoch ve 5 epoch sabırlı erken durdurma (20/5)** bütçesiyle eğitilmiştir.
+
+Başarım, test kümesindeki **56 hastanın tüm** aksiyal kesitleri modelden geçirilip tahminler hacim olarak birleştirildikten sonra hasta bazında hesaplanmıştır. Modeller arasındaki farklar, hasta bazlı Dice değerleri üzerinde Wilcoxon işaretli sıralar testi ve Holm düzeltmesiyle sınanmıştır.
+
+#### 4.1.2. Bulgular
+Test kümesindeki **56 hastada** üç segmentasyon modelinin hasta bazlı başarımları Tablo 3'te verilmiştir. En yüksek ortalama Dice skoru **U-Net** ile elde edilmiştir (**0,859**; IoU **0,767**). Bu modeli çok yakın bir değerle **Attention U-Net** (Dice **0,855**; IoU **0,765**) ve ardından **ResUNet** (Dice **0,843**; IoU **0,743**) izlemiştir.
+
+Wilcoxon işaretli sıralar testine göre **U-Net ile Attention U-Net arasındaki fark istatistiksel olarak anlamlı değildir (p = 0,65)**; iki model birbirine benzer segmentasyon başarımı göstermiştir. Öte yandan **ResUNet**, hem U-Net hem de Attention U-Net modellerine kıyasla az ancak istatistiksel olarak anlamlı biçimde daha düşük performans sergilemiştir. Doğrulama kümesi başarımı, daha düşük parametre sayısı ve daha kısa eğitim süresi nedeniyle iki aşamalı sisteme aktarılmak üzere **U-Net** seçilmiştir.
+
+**Tablo 3.** Segmentasyon modellerinin test kümesindeki hasta bazlı başarımı (n = 56 hasta).
+
+| Model | Parametre (M) | Dice | IoU (Jaccard) | Epoch Bütçesi / Tamamlanan (En İyi) | Eğitim Süresi (dk) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| U-Net | 7,77 | **0,859** | **0,767** | 40/8 — 32 epoch (en iyi: 24) | 79,7 |
+| Attention U-Net | 8,12 | 0,855 | 0,765 | 20/5 — 20 epoch (en iyi: 16) | 167,9 |
+| ResUNet | 8,30 | 0,843 | 0,743 | 20/5 — 8 epoch (en iyi: 3) | 86,4 |
+
+*(İlgili görseller: `segmentation/egitim_egrileri_600dpi.png`, `segmentation/dice_iou_kutu_grafigi_600dpi.png`, `segmentation/segmentasyon_karsilastirma_600dpi.png`.)*
+
+#### 4.1.3. Literatürle Karşılaştırma ve Segmentasyon Sınırlılıkları
+Tek sekans (FLAIR) ve 2B aksiyal kesitlerle elde edilen **0,859** Dice skoru, dört sekans ve 3B mimari kullanan BraTS 2020 literatür sonuçlarıyla (Isensee vd. [7] %88,95; Ong vd. [10] 0,911–0,921) kıyaslandığında beklenen aralıktadır. Ayrıca çalışmada U-Net **40/8** epoch, Attention U-Net ve ResUNet ise **20/5** epoch bütçesiyle eğitilmiştir; dolayısıyla modeller arasındaki performans farkının bir kısmının eşit olmayan eğitim bütçesinden kaynaklanabileceği göz önünde bulundurulmalıdır.
 
 ### 4.2. Tümör Sınıflandırma Deneysel Bulguları
 
